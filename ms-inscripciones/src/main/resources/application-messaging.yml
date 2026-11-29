@@ -1,0 +1,18 @@
+# Activar con SPRING_PROFILES_ACTIVE=messaging. Credenciales por entorno, nunca en Git.
+spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5674}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+    virtual-host: ${RABBITMQ_VHOST:banco-cloud}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    connection-timeout: 5s
+    template:
+      mandatory: true
+banco:
+  messaging:
+    enabled: true
+    polling-enabled: true
+    poll-delay-ms: 5000

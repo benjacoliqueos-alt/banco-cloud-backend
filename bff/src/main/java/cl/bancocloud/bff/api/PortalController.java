@@ -92,6 +92,11 @@ public class PortalController {
         return call(INSCRIPCIONES,HttpMethod.GET,"/api/inscripciones/me",page(pagina,tamano),null,jwt);
     }
 
+    @GetMapping("/inscripciones/{id}/comprobante") @PreAuthorize("hasRole('CLIENTE')")
+    public ResponseEntity<JsonNode> comprobante(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+        return call(INSCRIPCIONES,HttpMethod.GET,"/api/inscripciones/"+id+"/comprobante",Map.of(),null,jwt);
+    }
+
     private ResponseEntity<JsonNode> state(String sub,String action,Jwt jwt) {
         // Identificadores Keycloak estándar; no se admiten segmentos de ruta.
         if(!sub.matches("[A-Za-z0-9_-]{1,255}")) throw new IllegalArgumentException("usuarioSub no válido");

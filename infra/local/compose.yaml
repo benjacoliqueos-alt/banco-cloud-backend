@@ -1,0 +1,37 @@
+name: banco-cloud-ev5-local
+services:
+  postgres:
+    image: postgres:17.6-bookworm
+    environment:
+      POSTGRES_USER: banco_local
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Ejecuta initialize.ps1}
+      POSTGRES_DB: banco_local
+    ports: ['127.0.0.1:5435:5432']
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./001-base.sql:/docker-entrypoint-initdb.d/001-base.sql:ro
+      - ./002-streaming.sql:/docker-entrypoint-initdb.d/002-streaming.sql:ro
+      - ../mensajeria/001-comprobantes-postgresql.sql:/opt/comprobantes.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U banco_local -d banco_local']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.3
+    command: [start-dev, --import-realm]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: banco_local
+      KC_DB_PASSWORD: ${LOCAL_DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${LOCAL_KC_PASSWORD}
+      KC_HOSTNAME: http://localhost:8080
+    ports: ['127.0.0.1:8080:8080']
+    volumes:
+      - ./secrets/banco-cloud-realm.json:/opt/keycloak/data/import/banco-cloud-realm.json:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+volumes:
+  postgres-data:

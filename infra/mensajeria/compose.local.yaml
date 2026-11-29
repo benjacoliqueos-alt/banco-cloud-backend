@@ -1,0 +1,66 @@
+name: banco-cloud-ev5-mensajeria
+services:
+  init-cookie:
+    image: rabbitmq:4.2-management-alpine
+    user: root
+    environment:
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:?Ejecuta initialize-local.ps1}
+    volumes:
+      - rabbit1-data:/node1
+      - rabbit2-data:/node2
+    entrypoint: [sh, -ec]
+    command:
+      - 'for dir in /node1 /node2; do printf "%s" "$$RABBITMQ_ERLANG_COOKIE" > "$$dir/.erlang.cookie"; chown rabbitmq:rabbitmq "$$dir/.erlang.cookie"; chmod 400 "$$dir/.erlang.cookie"; done'
+
+  rabbit1:
+    image: rabbitmq:4.2-management-alpine
+    hostname: rabbit1
+    depends_on:
+      init-cookie: {condition: service_completed_successfully}
+    environment:
+      RABBITMQ_NODENAME: rabbit@rabbit1
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:?Ejecuta initialize-local.ps1}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?Ejecuta initialize-local.ps1}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Ejecuta initialize-local.ps1}
+      RABBITMQ_DEFAULT_VHOST: banco-cloud
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: '+S 2:2'
+    volumes:
+      - rabbit1-data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_running]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+    ports: ['127.0.0.1:5674:5672', '127.0.0.1:15674:15672']
+
+  rabbit2:
+    image: rabbitmq:4.2-management-alpine
+    hostname: rabbit2
+    depends_on:
+      init-cookie: {condition: service_completed_successfully}
+      rabbit1: {condition: service_started}
+    environment:
+      RABBITMQ_NODENAME: rabbit@rabbit2
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:?Ejecuta initialize-local.ps1}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?Ejecuta initialize-local.ps1}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Ejecuta initialize-local.ps1}
+      RABBITMQ_DEFAULT_VHOST: banco-cloud
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: '+S 2:2'
+    volumes:
+      - rabbit2-data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_running]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  rabbit1-data:
+  rabbit2-data:

@@ -57,6 +57,15 @@ class BffSecurityTest {
     static Stream<Arguments> routes() {
         String id="00000000-0000-0000-0000-000000000001";
         return Stream.of(
+            Arguments.of("GET","/api/mensajeria/queues","","ADMIN"),
+            Arguments.of("GET","/api/mensajeria/exchanges","","ADMIN"),
+            Arguments.of("POST","/api/mensajeria/queues","{}","ADMIN"),
+            Arguments.of("POST","/api/mensajeria/exchanges","{}","ADMIN"),
+            Arguments.of("POST","/api/mensajeria/bindings","{}","ADMIN"),
+            Arguments.of("DELETE","/api/mensajeria/queues/banco.admin.demo","","ADMIN"),
+            Arguments.of("DELETE","/api/mensajeria/exchanges/banco.admin.demo","","ADMIN"),
+            Arguments.of("GET","/api/mensajeria/bindings?exchange=banco.admin.e&queue=banco.admin.q","","ADMIN"),
+            Arguments.of("DELETE","/api/mensajeria/bindings?exchange=banco.admin.e&queue=banco.admin.q&routingKey=evento","","ADMIN"),
             Arguments.of("POST","/api/usuarios/me","{}","CLIENTE"),
             Arguments.of("GET","/api/usuarios/me","","CLIENTE"),
             Arguments.of("GET","/api/usuarios","","ADMIN"),
@@ -72,7 +81,8 @@ class BffSecurityTest {
             Arguments.of("GET","/api/categorias","","ADMIN"),
             Arguments.of("POST","/api/categorias","{\"nombre\":\"Turismo\"}","ADMIN"),
             Arguments.of("POST","/api/inscripciones","{\"beneficioId\":\""+id+"\"}","CLIENTE"),
-            Arguments.of("GET","/api/inscripciones/me","","CLIENTE")
+            Arguments.of("GET","/api/inscripciones/me","","CLIENTE"),
+            Arguments.of("GET","/api/inscripciones/"+id+"/comprobante","","CLIENTE")
         );
     }
     @ParameterizedTest @MethodSource("routes")
@@ -128,6 +138,11 @@ class BffSecurityTest {
         mvc.perform(get("/api/usuarios/me").header("Authorization","Bearer "+access).header("X-User","otro"))
             .andExpect(status().isOk());
         verify(gateway).call(eq(BusinessGateway.Destination.USUARIOS),eq(HttpMethod.GET),eq("/api/usuarios/me"),eq(Map.of()),isNull(),eq(access));
+    }
+    @Test void administradorEnrutaMensajeriaConSuToken() throws Exception {
+        String access=token("ADMIN",Map.of(),KEY);
+        mvc.perform(get("/api/mensajeria/queues").header("Authorization","Bearer "+access)).andExpect(status().isOk());
+        verify(gateway).call(eq(BusinessGateway.Destination.MENSAJERIA),eq(HttpMethod.GET),eq("/api/mensajeria/queues"),eq(Map.of()),isNull(),eq(access));
     }
     @Test void dtoYPaginacionSeValidanAntesDeEnviar() throws Exception {
         String admin="Bearer "+token("ADMIN",Map.of(),KEY);

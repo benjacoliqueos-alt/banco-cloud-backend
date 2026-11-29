@@ -33,6 +33,13 @@ public class ClientsConfig {
     @Bean("inscripcionesClient")
     RestClient inscripciones(RestClient.Builder builder, HttpComponentsClientHttpRequestFactory factory,
             @Value("${banco.inscripciones-url}") String url) { return client(builder,factory,url); }
+    @Bean("mensajeriaClient")
+    RestClient mensajeria(RestClient.Builder builder, HttpComponentsClientHttpRequestFactory factory,
+            @Value("${banco.mensajeria-url}") String url) { return client(builder,factory,url); }
+    @Bean("analiticaClient")
+    RestClient analitica(RestClient.Builder builder,HttpComponentsClientHttpRequestFactory factory,@Value("${banco.analitica-url:http://localhost:8086}") String url){return client(builder,factory,url);}
+    @Bean("kafkaClient")
+    RestClient kafka(RestClient.Builder builder,HttpComponentsClientHttpRequestFactory factory,@Value("${banco.kafka-url:http://localhost:8087}") String url){return client(builder,factory,url);}
     private RestClient client(RestClient.Builder builder,HttpComponentsClientHttpRequestFactory factory,String url) {
         return builder.clone().baseUrl(url).requestFactory(factory).build();
     }

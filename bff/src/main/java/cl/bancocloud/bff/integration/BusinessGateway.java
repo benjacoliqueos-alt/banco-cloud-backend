@@ -10,13 +10,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class BusinessGateway {
-    public enum Destination { USUARIOS, BENEFICIOS, INSCRIPCIONES }
+    public enum Destination { USUARIOS, BENEFICIOS, INSCRIPCIONES, MENSAJERIA, ANALITICA, KAFKA }
     private final Map<Destination,RestClient> clients;
     private final ObjectMapper json;
     public BusinessGateway(@Qualifier("usuariosClient") RestClient usuarios,
             @Qualifier("beneficiosClient") RestClient beneficios,
-            @Qualifier("inscripcionesClient") RestClient inscripciones,ObjectMapper json) {
-        clients=Map.of(Destination.USUARIOS,usuarios,Destination.BENEFICIOS,beneficios,Destination.INSCRIPCIONES,inscripciones);
+            @Qualifier("inscripcionesClient") RestClient inscripciones,
+            @Qualifier("mensajeriaClient") RestClient mensajeria, @Qualifier("analiticaClient") RestClient analitica, @Qualifier("kafkaClient") RestClient kafka,ObjectMapper json) {
+        clients=Map.of(Destination.USUARIOS,usuarios,Destination.BENEFICIOS,beneficios,Destination.INSCRIPCIONES,inscripciones,Destination.MENSAJERIA,mensajeria,Destination.ANALITICA,analitica,Destination.KAFKA,kafka);
         this.json=json;
     }
     public ResponseEntity<JsonNode> call(Destination destination,HttpMethod method,String path,

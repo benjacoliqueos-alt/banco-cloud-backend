@@ -1,0 +1,34 @@
+{
+  "entorno": "local; datos ficticios",
+  "resiliencia": {
+    "fecha": "2026-11-29T21:23:42.349Z",
+    "duplicado": {
+      "before": 4,
+      "after": 4
+    },
+    "dlt": {
+      "before": 4,
+      "after": 8,
+      "expectedAtLeast": 4
+    },
+    "isrDuranteCaida": [
+      2,
+      2,
+      2
+    ],
+    "isrRecuperado": [
+      3,
+      3,
+      3
+    ]
+  },
+  "reequilibrio": {
+    "fecha": "2026-11-29T21:27:40.047Z",
+    "miembrosIniciales": 6,
+    "miembrosConSegundaInstancia": 8,
+    "miembrosRecuperados": 6,
+    "particionesRecuperadas": 6,
+    "lagFinal": 0.0
+  },
+  "cloudVerificado": false
+}

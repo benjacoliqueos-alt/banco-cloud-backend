@@ -1,65 +1,27 @@
-# Banco Cloud — backend
+# Banco Cloud: backend de la tercera evaluación
 
-Repositorio único para tres microservicios de negocio y un BFF:
+Microservicios Java 17 / Spring Boot con PostgreSQL, JWT, RabbitMQ y Kafka. Kafka agrega analítica de inscripciones, sincronización del catálogo y auditoría independiente; RabbitMQ conserva la generación de comprobantes.
 
-| Componente | Responsabilidad |
-| --- | --- |
-| bff | Contrato HTTP para Angular, validación JWT y coordinación |
-| ms-beneficios | Beneficios, categorías y disponibilidad para inscripción |
-| ms-inscripciones | Inscripciones y beneficios propios del cliente |
-| ms-usuarios | Perfil local, aprobación de registros y activación/desactivación |
+| Módulo | Responsabilidad | Puerto local |
+|---|---|---:|
+| ms-usuarios | Registro y aprobación del acceso | 8082 |
+| ms-beneficios | Catálogo y productor de snapshots | 8081 |
+| ms-inscripciones | Inscripciones, dos outbox y comprobantes | 8083 |
+| ms-mensajeria-admin | Administración RabbitMQ | 8085 |
+| ms-analitica | Consumidores Kafka, proyecciones y auditoría | 8086 |
+| ms-kafka-admin | AdminClient, tópicos, grupos, offsets y lag | 8087 |
+| bff | API para Angular y validación JWT | 8084 |
+| streaming-common | DTO, validación y outbox Kafka compartidos | Biblioteca |
 
-## Estado y ejecución
+## Comenzar
 
-Fase 6 en curso: tres módulos Java con entidades JPA, repositorios y reglas
-de dominio. Los tres incorporan Service, DTO, Controller y seguridad JWT.
-Beneficios e inscripciones consultan el estado del cliente por HTTP; inscripciones
-también verifica disponibilidad. El BFF está implementado en :8084; API Gateway
-sigue pendiente. Ver documentacion/fase7-bff.md para su arranque y pruebas.
+- [Ejecución local y pruebas](documentacion/ev3-ejecucion.md).
+- [Matriz de los nueve criterios de la rúbrica](documentacion/ev3-rubrica.md).
+- [Arquitectura, contratos y decisiones](documentacion/ev3-arquitectura.md).
+- [Resultados y pendientes](documentacion/ev3-verificacion.md).
 
-Desde este directorio, en PowerShell: `.\mvnw.cmd -B -ntp verify`.
-Alternativa con Maven instalado: `mvn.cmd -B -ntp verify`.
-Los tests usan H2 en memoria y no necesitan Docker ni credenciales. Los JAR se
-generan en target de cada módulo, excluido de Git. ms-usuarios puede iniciarse
-con perfil local (H2 temporal) siguiendo documentacion/fase6-api-usuarios.md.
-Sin ese perfil se exige DB_URL, DB_USERNAME, DB_PASSWORD y un esquema
-PostgreSQL existente. Beneficios e inscripciones se ejecutan con las instrucciones
-de documentacion/fase6-beneficios-inscripciones.md.
-Spring Boot no carga automáticamente un .env: esas variables deben configurarse
-en el entorno del proceso o en el futuro Compose.
+Desde esta carpeta: `mvn.cmd -B -ntp verify`. Consultar la guía antes de iniciar Docker. Las credenciales se generan localmente y nunca se versionan.
 
-Entorno comprobado el 2026-09-11: Java Temurin 17.0.18, Maven 3.9.14,
-Git 2.49.0, Docker CLI 29.4.0 y Compose 5.1.1. El motor Docker no estaba
-disponible inicialmente; posteriormente se inició correctamente (motor Linux).
-La fase 3 incorpora Compose y generación local de credenciales en `keycloak/`.
-Ver ese README para los comandos de arranque, parada y verificación.
+Repositorio frontend: https://github.com/benjacoliqueos-alt/banco-cloud-frontend
 
-Versiones fijadas: Java 17, Spring Boot 3.5.16 y Maven 3.9.14 con Wrapper oficial.
-H2 tiene alcance runtime en los tres módulos para la demostración local;
-PostgreSQL se incluye como driver runtime para la
-posterior integración de base local/cloud.
-
-## Seguridad
-
-Keycloak gestiona identidad y contraseñas. Los servicios almacenan el identificador
-`sub`, nunca la contraseña del cliente. API Gateway y BFF validarán el JWT de
-forma independiente; los microservicios también protegerán sus operaciones.
-
-Las variables y endpoints se documentarán junto a su implementación. Los archivos
-`.env.example` futuros contendrán solo nombres y valores no sensibles. Los valores
-reales serán locales. Un `.gitignore` no sustituye la revisión antes de publicar.
-
-## Documentación
-
-- `documentacion/arquitectura.md`: límites de componentes y decisiones.
-- `documentacion/rubrica.md`: criterios y evidencias pendientes.
-- `documentacion/entorno.md`: diagnóstico y restricciones del laboratorio.
-- `documentacion/fase6-persistencia.md`: modelo, resultados y límites actuales.
-- `documentacion/fase6-api-usuarios.md`: API de usuarios, seguridad y prueba local.
-- `documentacion/fase6-beneficios-inscripciones.md`: nuevas rutas y comunicación.
-- `documentacion/fase7-bff.md`: validación JWT independiente y paso por BFF.
-- `keycloak/`: configuración local de identidad y herramienta de prueba OIDC.
-- `infra/`: futura configuración de despliegue.
-
-GitHub y AWS todavía no están configurados. Las pruebas locales no demuestran
-integración RDS ni validación en API Gateway/BFF.
+Los documentos de fases anteriores describen antecedentes. La documentación `ev3-*` corresponde a esta entrega. La existencia del código no acredita por sí sola que el despliegue cloud esté activo.

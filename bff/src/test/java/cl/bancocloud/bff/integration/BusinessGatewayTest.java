@@ -18,7 +18,7 @@ class BusinessGatewayTest {
         var builder=RestClient.builder().baseUrl("http://local.test");
         server=MockRestServiceServer.bindTo(builder).build();
         var client=builder.build();
-        gateway=new BusinessGateway(client,client,client,new ObjectMapper());
+        gateway=new BusinessGateway(client,client,client,client,client,client,new ObjectMapper());
     }
     @ParameterizedTest @ValueSource(ints={200,201,401,403,404,409})
     void conservaCodigosDeNegocio(int code) {

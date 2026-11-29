@@ -12,3 +12,6 @@ banco:
   usuarios-url: ${USUARIOS_URL:http://localhost:8082}
   beneficios-url: ${BENEFICIOS_URL:http://localhost:8081}
   inscripciones-url: ${INSCRIPCIONES_URL:http://localhost:8083}
+  mensajeria-url: ${MENSAJERIA_URL:http://localhost:8085}
+  analitica-url: ${ANALITICA_URL:http://localhost:8086}
+  kafka-url: ${KAFKA_ADMIN_URL:http://localhost:8087}

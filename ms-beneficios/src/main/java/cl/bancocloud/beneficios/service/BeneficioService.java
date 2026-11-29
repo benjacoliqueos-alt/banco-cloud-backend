@@ -12,13 +12,16 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @Transactional
 public class BeneficioService {
+    private final org.springframework.context.ApplicationEventPublisher publisher;
     private final BeneficioRepository beneficios;
     private final CategoriaRepository categorias;
-    public BeneficioService(BeneficioRepository beneficios, CategoriaRepository categorias) {
+    public BeneficioService(BeneficioRepository beneficios, CategoriaRepository categorias, org.springframework.context.ApplicationEventPublisher publisher) {
+        this.publisher=publisher;
         this.beneficios = beneficios; this.categorias = categorias;
     }
     public BeneficioDto crear(Crear dto) {
-        return BeneficioDto.from(beneficios.saveAndFlush(new Beneficio(dto.nombre(), dto.descripcion(), dto.descuento())));
+        var b=beneficios.saveAndFlush(new Beneficio(dto.nombre(), dto.descripcion(), dto.descuento()));
+        emit(b); return BeneficioDto.from(b);
     }
     @Transactional(readOnly=true)
     public Pagina<BeneficioDto> listar(boolean disponibles, int pagina, int tamano) {
@@ -36,11 +39,11 @@ public class BeneficioService {
         b.asignarCategoria(categorias.findById(categoriaId).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoría no encontrada")));
         beneficios.flush();
-        return BeneficioDto.from(b);
+        emit(b); return BeneficioDto.from(b);
     }
     public BeneficioDto disponibilidad(UUID id, boolean disponible) {
         Beneficio b = buscar(id); b.cambiarDisponibilidad(disponible); beneficios.flush();
-        return BeneficioDto.from(b);
+        emit(b); return BeneficioDto.from(b);
     }
     public CategoriaDto crearCategoria(CrearCategoria dto) {
         Categoria c = categorias.saveAndFlush(new Categoria(dto.nombre()));
@@ -49,6 +52,9 @@ public class BeneficioService {
     @Transactional(readOnly=true)
     public Pagina<CategoriaDto> categorias(int pagina, int tamano) {
         return Pagina.from(categorias.findAll(Pagina.request(pagina, tamano)).map(c -> new CategoriaDto(c.getId(), c.getNombre())));
+    }
+    private void emit(Beneficio b) {
+        publisher.publishEvent(new cl.bancocloud.streaming.BeneficioActualizado(1,UUID.randomUUID(),b.getId(),b.getVersion(),b.getNombre(),b.getDescuento(),b.isDisponible(),b.getCategoria()==null?null:b.getCategoria().getId(),java.time.Instant.now()));
     }
     private Beneficio buscar(UUID id) {
         return beneficios.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Beneficio no encontrado"));

@@ -46,6 +46,7 @@ public class Beneficio {
 
     public void asignarCategoria(Categoria categoria) { this.categoria = Objects.requireNonNull(categoria, "Categoría requerida"); }
     public void cambiarDisponibilidad(boolean disponible) { this.disponible = disponible; }
+    public long getVersion(){return version;}
     public UUID getId() { return id; }
     public String getNombre() { return nombre; }
     public String getDescripcion() { return descripcion; }
